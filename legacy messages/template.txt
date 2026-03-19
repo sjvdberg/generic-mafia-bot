@@ -1,0 +1,228 @@
+# OPTIONS: main, specs, log, mafia, <identifier>
+# use "§ option" on its own line to begin a message
+
+
+§ main
+
+test
+
+§ mafia
+
+# Night 1 Start
+
+The red king has 2 :Elixir: to use.
+
+§ 441
+
+# Night 1 Start
+
+> Your **Spike Trap** dealt damage to 1 player.
+
+> You have damaged one player this game
+
+> You were added to #n1-chat. 
+
+> You can use **Rampage** on a target.
+
+§ abc
+
+# Night 1 Start
+
+> Nothing happened to you
+
+> You can use **Rush** on one or more targets.
+
+§ 4e7
+
+# Night 1 Start
+
+> You used **Invisibility Vial** on yourself
+
+> You can  use **Protective Cloak** on a target.
+
+§ b99
+
+# Night 1 Start
+
+> You gained 1 Swarm Size. Your Swarm Size is now 5.
+
+> You can use **Distraction** on one or more targets.
+
+§ c4e
+
+# Night 1 Start'
+
+> Nothing happened to you
+
+§ 113
+
+# Night 1 Start
+
+> You used **Protective Foliage** on Sky and June
+
+
+§ e13
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You have 1 :Elixir: .
+
+> You can use *Heal* for 1 :Elixir: .
+
+§ a0b
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Judge** on 2 or 3 targets.
+
+§ a55
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Double Trouble Gum** on a target.
+
+§ ffa
+
+# Night 1 Start
+
+> You used **Mark** on your target. They will take double damage from targeted attacks this night.
+
+> You can use **Assassinate** on a target.
+
+§ bee
+
+# Night 1 Start
+
+> You used **Soul Summoning**.
+
+> **Rise** is unavailable as there are no dead players.
+
+§ f69
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Jolly Giant** on a target.
+
+§ b00
+
+# Night 1 Start
+
+> You used **Elixir Recycling** on your target.
+
+> You have 1 :Elixir:.
+
+> You can use **Elixir Recycling** on a target.
+
+§ f77 
+
+# Night 1 Start
+
+> You were added to #n1-chat. 
+
+> You can use **Chain Lightning** on a target
+
+§ 888
+
+# Night 1 Start
+
+> You used **The Queen's Command** on your target.
+
+> You can use **Green is Great** on a target.
+
+§ 22a
+
+# Night 1 Start
+
+> You used **Zap** on your target.
+
+> You can use **Flashbang** on a target.
+
+§ e1f
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Double Trouble Gum** on a target.
+
+§ f35
+
+# Night 1 Start
+
+> You took 1 damage. Your new Swarm Size is 2.
+
+> Max received no visitors other than you.
+
+> You gained a piece of evidence on **Ethan**.
+
+> You can use **Observe** with 2 bats.
+
+§ 231
+
+# Night 1 Start
+
+> You must visit Hen this night or you will take 3 damage.
+
+> You have 3 :Elixir: .
+
+> You do not have enough :Elixir:  to use *Poison*.
+
+§ aaa
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You have 2 :Elixir: .
+
+> You do not have enough :Elixir: to cast a spell.
+
+> You can use **Fusion Foresight** on 2 targets.
+
+§ f19
+
+# Night 1 Start
+
+> You created #n1-chat. 
+
+> You can use **Protective Barrier** or **Shared Pain** on someone in your chat.
+
+§ 684
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Filled with Rage** on a target.
+
+§ d09
+
+# Night 1 Start
+
+> You tried to use **Cage** but your action failed. 
+
+§ ca9
+
+# Night 1 Start
+
+> Nothing happened to you.
+
+> You can use **Present Drop** on a target.
+
+§ bad
+
+# Night 1 Start
+
+> You took 1 damage.
+
+> Your health is :heart: :heart: .
+
+> You can use ** Thief Trickery** on a target.

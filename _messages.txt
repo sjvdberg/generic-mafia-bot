@@ -1,0 +1,3 @@
+# OPTIONS: main, specs, log, mafia, <identifier>
+# use "& option" on its own line to begin a message
+

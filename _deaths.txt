@@ -1,0 +1,12 @@
+# blank lines and lines starting with a # are ignored.
+# format: [identifier] [death/revive] [notes]
+# notes are usually "<Alignment> <Rolename>"
+# eg. cba Town Submarine Officer
+
+
+mrb death **Town** **Conspicuously Santa-Shaped Person**
+pin death **Town** **Present Duplicator**
+
+
+
+
