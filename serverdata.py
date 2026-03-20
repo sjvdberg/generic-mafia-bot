@@ -6,96 +6,75 @@ indiv_perms = False
 
 class Serverdata:
 
+    create_playerchannels = True
+    reset_channels = False
     bot_id = ''
-    SERVER_ID = 1445555406456750092
-    PLAYER_LIST_MESSAGE_ID = 1453144515803222046
-
-    redirect_categories = ["private", "dead", "melbourne"]
     database_connection = ""
-    accepts_commands = (
+
+    SERVER_ID = 1419493381096341586
+    PLAYER_LIST_MESSAGE_ID = 1484264644171399218
+    num_players = 30
+
+    
+    command_categories = (
     # First word of category
         "host",
         "player",
         "mafia"
     )
-    redirects_possible = (
+    redirect_categories = (
     # First word of category
         "private",
-        "dead",
-        "melbourne"
+        "dead"
     )
 
 class ChannelIDs(Enum):
     log = 1445555411792035948
 
-    announcements = 1445555407933145150
-    rules = 1445555407400599573
-    player_list = 1445555407400599575
-    setup = 1445555407400599574
-    questions = 1445555408537387138
+    announcements = 1419493382023024776
+    rules = 1419493382023024772
+    player_list = 1419493382023024774
+    setup = 1419493382023024773
+    questions = 1419493382023024775
 
-    out_of_game = 1445555407933145156
-    public_memes = 1445555408537387139
-    spectator_chat = 1445555409740890235
-    spectator_memes = 1445555409740890236
-    waitlist_chat = 1389270848027889925
+    out_of_game = 1419493382023024780
+    public_memes = 1419493382421741581
+    spectator_chat = 1419493382656491544
+    spectator_memes = 1419493382656491545
+    waitlist_chat = 1484254921468416114
 
-    dead_chat = 1445555409740890232
-    dead_memes = 1445555409740890233
+    dead_chat = 1419493382656491541
+    dead_memes = 1419493382656491542
     
-    public_chat = 1445555408537387141
-    important_info = 1445555409195896974 
+    public_chat = 1419493382421741584
+    important_info = 1419493382421741585 
 
-    mafia_chat = 1445555409195896976
-    mafia_info = 1445555409195896977
-    mafia_memes = 1445555409195896978
+    mafia_chat = 1419493382421741587
+    mafia_info = 1419493382421741588
+    mafia_memes = 1419493382421741589
     mafia_results = 1453125998227886146
     wiretap_receiver = 1453126586839859200
 
+    # base chat used to create other private chats with
     private_chat_base = 1453367826814341163
 
 class CategoryIDs(Enum):
-    host = 1445555411792035946
-    rules = 1445555407400599572
-    out_of_game = 1445555407933145151
-    alive_channels = 1445555408537387140
-    dead_channels = 1445555409195896980
-    mafia = 1445555409195896975
-    player_channels = 1453121731387723847
+    host = 1419493383801405547
+    rules = 1419493382023024771
+    out_of_game = 1419493382023024777
+    alive_channels = 1419493382421741583
+    dead_channels = 1419493382656491540
+    mafia = 1419493382421741586
+    player_channels = 1419493382656491546
     private_chats = 1453121914233950338 
 
 
 class RoleIDs(Enum):
-    host = 1445555406842888235
-    alive = 1445555406842888234
-    dead = 1445555406842888233
-    spectator = 1445555406456750099
-    waitlist = 1445555406456750098
-
-
-alignment_by_role = {
-    "rich bully": 0,
-    "conspicuously santa shaped person" : 0,
-    "door-to-door salesman" : 0,
-    "radio fanatic" : 0,
-    "workshop helper" : 0,
-    "cheerful chatterbox" : 0,
-    "santas elf" : 0,
-    "compulsive perfectionist" : 0,
-    "present duplicator" : 0,
-    "mall guard" : 0,
-
-    "toy seller" : 1,
-    "corrupted cop" : 1,
-    "chatty neighbour" : 1,
-    "birthday person" : 1,
-
-    "entitled kid" : 2,
-    "frosty the snowman" : 2,
-    "tbd" : 2,
-    "satan claus" : 2
-}
-
+    host = 1419493381452861593
+    alive = 1419493381452861592
+    dead = 1419493381452861591
+    spectator = 1419493381096341593
+    waitlist = 1419493381096341592
 
 help_command_text_global = """
 # Bot Commands - General

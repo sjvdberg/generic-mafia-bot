@@ -1,6 +1,6 @@
 from disnake.ext import commands
 import disnake
-from serverdata import ChannelIDs, RoleIDs, PLAYER_LIST_MESSAGE_ID
+from serverdata import *
 from random import randint
 import pymongo
 from datetime import datetime
@@ -11,8 +11,7 @@ from serverdata import Serverdata
 # all intents, help command gone to remove spoilers
 bot: commands.Bot = commands.Bot(">", intents=disnake.Intents.all(), help_command=None)
 
-create_playerchannels = True
-reset_channels = False
+
 
 # to connect to the database
 database_client_connection = pymongo.MongoClient(Serverdata.database_connection)["everything"]
@@ -23,15 +22,16 @@ async def help(ctx: commands.Context, *args):
     await ctx.reply("This command will become available when the game actually starts!")
 
 
-data = """# List of All Players
+empty_signup_message = f"""# List of All Players
 
+**Players Signed Up**: 0/{Serverdata.num_players}
 ​"""
 
 @bot.command(name="signup")
 async def signup(ctx: commands.Context, identifier = "", nickname = ""):
     global guild
 
-    message = await guild.get_channel(ChannelIDs.player_list.value).fetch_message(PLAYER_LIST_MESSAGE_ID)
+    message = await guild.get_channel(ChannelIDs.player_list.value).fetch_message(Serverdata.PLAYER_LIST_MESSAGE_ID)
     playerlist = message.content.split("\n\n")[1].split("\n")
 
     identifier = "".join([i for i in identifier.lower().strip() if i in "0123456789abcdefghijklmnopqrstuvwxyz"])
@@ -55,7 +55,7 @@ async def signup(ctx: commands.Context, identifier = "", nickname = ""):
     playerlist.append(f"`{identifier}` - <@{ctx.author.id}>")
     newtext = "\n".join(playerlist)
     
-    content = f"# List of All Players\n\n{newtext}\n\n**Players Signed Up**: {newtext.count('` - ')}/30\n​"
+    content = f"# List of All Players\n\n{newtext}\n\n**Players Signed Up**: {newtext.count('` - ')}/{Serverdata.num_players}\n​"
     
     await ctx.reply(f"Congratulations on signing up, <@{ctx.author.id}>! You've been given the Townsfolk role, and added to <#{ChannelIDs.player_list.value}>.")
 
@@ -65,8 +65,8 @@ async def signup(ctx: commands.Context, identifier = "", nickname = ""):
     await message.edit(content=content)
     await bot.change_presence(activity=disnake.Game(name=f"{newtext.count('` - ')} Signups!"))
 
-    if create_playerchannels:
-        category = guild.categories[8]
+    if Serverdata.create_playerchannels:
+        category = CategoryIDs.player_channels
 
         # overwrite for the player channel
         ovw_view = disnake.PermissionOverwrite(view_channel=True, send_messages=True, send_messages_in_threads=True, create_public_threads=True, manage_messages=True)
@@ -95,14 +95,18 @@ async def on_ready():
 
     global guild
     guild = bot.guilds[0]
-
-    message = await guild.get_channel(ChannelIDs.player_list.value).fetch_message(PLAYER_LIST_MESSAGE_ID)
-    if reset_channels:
-        await message.edit(content=data)
-    playercount = message.content.split()[-2]
-    if create_playerchannels and reset_channels:
+    if(Serverdata.PLAYER_LIST_MESSAGE_ID != 0):
+        message = await guild.get_channel(ChannelIDs.player_list.value).fetch_message(Serverdata.PLAYER_LIST_MESSAGE_ID)
+        playercount = message.content.split()[-2]
+    else:
+        message = await bot.get_channel(ChannelIDs.player_list.value).send(empty_signup_message)
+        playercount = 0
+    if Serverdata.reset_channels:
+        await message.edit(content=empty_signup_message)
+    
+    if Serverdata.create_playerchannels and Serverdata.reset_channels:
         database_players.drop()
-        category = guild.categories[8]
+        category = CategoryIDs.player_channels
         channels = category.channels
     
         # deletes them in turn

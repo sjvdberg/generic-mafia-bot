@@ -80,7 +80,7 @@ def category_filter(message: disnake.Message, strict: bool = False) -> bool:
     # returns True unless we're:
     # in a category that accepts commands
     # in a category that accepts redirects and strict is set to False
-    return not (category in Serverdata.accepts_commands or (category in Serverdata.redirects_possible and not strict))
+    return not (category in Serverdata.command_categories or (category in Serverdata.redirect_categories and not strict))
 
 # updates the ship manifest
 async def update_manifest() -> None:

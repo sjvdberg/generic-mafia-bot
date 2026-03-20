@@ -4,7 +4,7 @@ from datetime import datetime
 import pymongo
 from player import *
 from serverdata import *
-from random import randint
+from gamedata import *
 import shelve
 from wiretap import *
 
@@ -19,23 +19,6 @@ make_channels = False
 # all intents, help command gone to remove spoilers
 bot: commands.Bot = commands.Bot(">", intents=disnake.Intents.all())
 bot.remove_command("help")
-
-# list of players and their discord IDs along with roles to give them
-data = """identifier playername discordid rolename
-""".splitlines()
-
-# the role descriptions!
-#with open("flavour.md") as f:
-#    role_descriptions = f.read().split("\n\n\n")
-
-# self.IDENTIFIER: str = data[0]
-# self.NICKNAME: str = data[1]
-# self.DISCORD_ID: int = int(data[2])
-# self.BOUND_CHANNEL: int = int(data[3])
-# self.ALIVE: bool = (data[4].strip().lower() == "true")
-# self.ROLENAME: str = data[5]
-# self.NOTES: str = data[6].strip()
-# self.LOG: str = data[7].strip()
 
 
 all_players = []
@@ -76,7 +59,7 @@ async def on_ready():
     player_strings = []
 
     # for each player 
-    for d in data:
+    for d in playerdata:
         player_identifier, player, discord_id, rolename = d.split(" ", 3)
         discord_id = int(discord_id)
 
