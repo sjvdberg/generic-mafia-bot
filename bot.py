@@ -6,6 +6,7 @@ from re import findall
 import pymongo
 from player import *
 from serverdata import *
+from gamedata import *
 from wiretap import *
 import shelve
 
@@ -16,12 +17,7 @@ CURRENT_PHASE = 0
 all_players: list[Player] = []
 
 
-# scheduled task times
-tz = timezone(timedelta(hours=2))
-times_reminder          = [time(16, 00, 0, tzinfo=tz)]
-times_phasechange_start = [time(22, 0, 0, tzinfo=tz)]
-times_phasechange_end   = [time(23, 0, 0, tzinfo=tz)]
-RUN_GAME_ON_LOOP = False
+# scheduled task times in UTC
 
 # database client connection with my MongoDB credentials (code version)
 # objects are created to connect to the votes table
@@ -122,14 +118,13 @@ def save_players_to_database() -> int:
         db['CURRENT_PHASE'] = CURRENT_PHASE
         db['wiretaps'] = wiretaps
         db['timestamp'] = timestamp
-        db['RUN_GAME_ON_LOOP'] = RUN_GAME_ON_LOOP
         db['private_channels'] = private_channels
 
     return timestamp
 
 # reads the player data for all players from the database at a moment in time
 def load_players_from_database(timestamp: int = 0):
-    global all_players, CURRENT_PHASE, wiretaps, RUN_GAME_ON_LOOP, private_channels
+    global all_players, CURRENT_PHASE, wiretaps, private_channels
 
     # gets timestamp if none provided according to the savedata
     if not timestamp:
@@ -137,7 +132,6 @@ def load_players_from_database(timestamp: int = 0):
             CURRENT_PHASE = db['CURRENT_PHASE']
             wiretaps = db['wiretaps']
             timestamp = db['timestamp']
-            RUN_GAME_ON_LOOP = db['RUN_GAME_ON_LOOP']
             private_channels = db['private_channels']
 
 
@@ -189,7 +183,7 @@ async def add_user_to_priv_channels(ctx: commands.Context, user: str):
     user = get_player(user).IDENTIFIER
 
     for channel_id in private_channels:
-        for player in private_channels[channel_id]:
+        for player in private_channels[channel_id][1]:
             identifier = player.IDENTIFIER if isinstance(player, Player) else player
             if identifier == user:
                 await guild.get_channel(channel_id).set_permissions(target=guild.get_member(user_id), overwrite=disnake.PermissionOverwrite(view_channel=True))
@@ -292,10 +286,10 @@ async def view_actions_command(ctx: commands.Context, phase: int = -1):
 @bot.command(name="view_global")
 @commands.has_permissions(administrator=True)
 async def view_global_command(ctx: commands.Context):
-    await ctx.reply(f"All current data for the ongoing game (on autoplay: {RUN_GAME_ON_LOOP}):\n\
+    await ctx.reply(f"All current data for the ongoing game (on autoplay: {Serverdata.use_loop}):\n\
                     Phase {CURRENT_PHASE} ({get_phase_identifier(CURRENT_PHASE)})\n\
                     Wiretaps: {wiretaps} ")
-    await ctx.reply("Private Channels:\n" + "\n".join([f"{', '.join([f'`{participant.IDENTIFIER if isinstance(participant, Player) else participant}`' for participant in private_channels[channel_id]])}" for channel_id in private_channels]))
+    await ctx.reply("Private Channels:\n" + "\n".join([f"{', '.join([f'`{participant.IDENTIFIER if isinstance(participant, Player) else participant}`' for participant in private_channels[channel_id][1]])}" for channel_id in private_channels]))
 
 
 def remove_recorded_vote(submitter : str):
@@ -486,7 +480,7 @@ async def distribute_messages():
             messagetopin = await bot.get_channel(target_channel_id).send(content)
             await messagetopin.pin()
         except:
-            await log(f"<@&{RoleIDs.host.value}> Error processing message {content}")
+            await log(f"Error processing message {content}")
 
         # forward messages meant for mafia to the mafia results channel
         if recipient is not None and alignment_by_role[recipient.ROLENAME] == 1:
@@ -537,7 +531,7 @@ async def handle_deaths():
 
         
         # if something goes wrong while handing a death, log it
-        except: await log(f"<@&{RoleIDs.host.value}> encountered error while handling death: {death}")
+        except: await log(f" encountered error while handling death: {death}")
 
     # update the ship manifest to deal with the new roles
     await update_manifest()
@@ -552,9 +546,9 @@ async def process_tasks():
         tasks = f.readlines()
 
     for task in tasks:
-        try:
-            await process_individual_task(task)
-        except: await log(f"<@&{RoleIDs.host.value}> encountered error while handling task: {task}")
+        #try:
+        await process_individual_task(task)
+        #except: await log(f" encountered error while handling task: {task}")
 
 # process each of these
 async def process_individual_task(task):
@@ -578,18 +572,28 @@ async def process_individual_task(task):
             await log(f"Removing wiretap from {source_id} to {destination_id}")
             wiretaps = [ x for x in wiretaps if x.source != int(source_id) or x.destination != int(destination_id)]
 
-        # makes a night chat with the specified name and targets
-        case ["MAKE-NIGHT-CHAT", channel_name, jail,  *targets]:
+        # makes a night chat with the specified name, targets. keep_open indicates whether it stays open at phase end
+        case ["MAKE-NIGHT-CHAT", channel_name, keep_open, *targets]:
             await log(f"creating night chat: {targets}")
-            main_category = bot.get_channel(ChannelIDs.private_chat_base).category    
+            main_category = bot.get_channel(ChannelIDs.private_chat_base.value).category    
             channel = await guild.create_text_channel(name=channel_name, category=main_category,
                                     overwrites={
                                         guild.get_member(get_player(target).DISCORD_ID): disnake.PermissionOverwrite(view_channel=True)
                                         for target in targets
                                     })
-            private_channels[channel.id] = targets
-            channel.set_permissions(guild.get_role(RoleIDs.alive.value), overwrite=disnake.PermissionOverwrite(send_messages=True))
-            channel.set_permissions(guild.get_role(RoleIDs.spectator.value), disnake.PermissionOverwrite(view_channel=True))
+            private_channels[channel.id] = (channel_name,  targets, bool(keep_open))
+            print(channel.id)
+            await set_permissions(role=RoleIDs.alive.value, channel=channel.id, unlocked=True)
+            await channel.set_permissions(guild.get_role(RoleIDs.spectator.value), overwrite=disnake.PermissionOverwrite(view_channel=True))
+        
+        #Closes a night chat with a specific id
+        case ["CLOSE-NIGHT-CHAT", channel_id]:
+            channel = bot.get_channel(int(channel_id))
+            channel_name = private_channels[int(channel_id)][0]
+            private_channels.pop(int(channel_id), None)
+            await set_permissions(role=RoleIDs.alive.value, channel=channel.id, unlocked=False)
+            await log(f"closed chat {channel_name}")
+
 
 # reminder before phasechange loop: runs every day at 6pm
 async def reminder():
@@ -644,6 +648,9 @@ async def night_end(silent : False):
         for channel in guild.get_channel(ChannelIDs.private_chat_base.value).category.channels:
             if channel.name.startswith(get_phase_identifier(CURRENT_PHASE, False).lower()):
                 await set_permissions(role=RoleIDs.alive.value, channel=channel.id, unlocked=False)
+    for channel in private_channels:
+        if private_channels[channel][2]:
+            await set_permissions(role=RoleIDs.alive.value, channel=channel.id, unlocked=True)
 
 
 # end of phasechange loop: runs every day at 10pm
@@ -709,23 +716,20 @@ async def phasechange(silent : False):
 # for all three loops, allows them to be run as commands as well as on schedule!
 
 # loops at the correct times for each of the three:
-@tasks.loop(time=times_reminder)
+@tasks.loop(time=Serverdata.times_reminder)
 async def loop_helper_reminder():
-    global RUN_GAME_ON_LOOP, CURRENT_PHASE
-    if RUN_GAME_ON_LOOP: 
+    if Serverdata.use_loop: 
         await reminder()
     #else: await log("time for reminder, but game looping is off. use `>manual_reminder` to run this!")
 
-@tasks.loop(time=times_phasechange_start)
+@tasks.loop(time=Serverdata.times_phasechange_start)
 async def loop_helper_night_end():
-    global RUN_GAME_ON_LOOP
-    if RUN_GAME_ON_LOOP: await night_end(False )
+    if Serverdata.use_loop: await night_end(False )
     #else: await log("time for night end, but game looping is off. use `>manual_night_end` to run this!")
 
-@tasks.loop(time=times_phasechange_end)
+@tasks.loop(time=Serverdata.times_phasechange_end)
 async def loop_helper_phasechange():
-    global RUN_GAME_ON_LOOP
-    if RUN_GAME_ON_LOOP: await phasechange(False)
+    if Serverdata.use_loop and Serverdata.end_phase_on_loop: await phasechange(False)
     #else: await log("time for phase change, but game looping is off. use `>manual_phasechange` to run this!")
 
 
@@ -744,14 +748,14 @@ async def manual_helper_phasechange(ctx: commands.Context): await phasechange(Fa
 
 
 # do we want to run the game on a loop?
-@bot.command(name="toggleloop")
-@commands.has_permissions(administrator=True)
-async def toggle_running_game_on_loop(ctx: commands.Context):
+#@bot.command(name="toggleloop")
+#@commands.has_permissions(administrator=True)
+#async def toggle_running_game_on_loop(ctx: commands.Context):
 
     # flips the value and confirms in chat
-    global RUN_GAME_ON_LOOP
-    RUN_GAME_ON_LOOP = not RUN_GAME_ON_LOOP
-    await ctx.reply(f"Set automatic looping to {RUN_GAME_ON_LOOP}.")
+#    global RUN_GAME_ON_LOOP
+#    RUN_GAME_ON_LOOP = not RUN_GAME_ON_LOOP
+#    await ctx.reply(f"Set automatic looping to {RUN_GAME_ON_LOOP}.")
 
 # shows the help command
 @bot.command(name="help")
@@ -790,7 +794,7 @@ async def on_message(message: disnake.Message):
 @bot.event
 async def on_ready():
 
-    global all_players, wiretaps, RUN_GAME_ON_LOOP, CURRENT_PHASE
+    global all_players, wiretaps, CURRENT_PHASE
 
     # sets the bot's status
     await bot.change_presence(activity=disnake.Game(name="Rebooting..."))

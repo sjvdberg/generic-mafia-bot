@@ -1,4 +1,5 @@
 from enum import Enum
+from datetime import time
 
 identifier_sorting_key = lambda x: int(x, base=36)
 
@@ -7,14 +8,21 @@ indiv_perms = False
 class Serverdata:
 
     create_playerchannels = True
-    reset_channels = False
-    bot_id = ''
-    database_connection = ""
+    reset_channels = True
+    bot_id = 'REMOVED'
+    database_connection = "mongodb+srv://Blacawi:F2NbwN7zDnAELHGF@blacawi.dmqbhym.mongodb.net/"
 
-    SERVER_ID = 1419493381096341586
-    PLAYER_LIST_MESSAGE_ID = 1484264644171399218
+
+    SERVER_ID = 0
+    PLAYER_LIST_MESSAGE_ID = 0
     num_players = 30
 
+    #Timestamps for the daily phase reminder and phase change start
+    times_reminder          = time(hour=19, minute=30)
+    times_phasechange_start = time(hour=19, minute=32)
+    times_phasechange_end   = time(hour=19, minute=35)
+    use_loop = True
+    end_phase_on_loop = False
     
     command_categories = (
     # First word of category
@@ -29,7 +37,7 @@ class Serverdata:
     )
 
 class ChannelIDs(Enum):
-    log = 1445555411792035948
+    log = 1419493383801405549
 
     announcements = 1419493382023024776
     rules = 1419493382023024772
@@ -53,10 +61,9 @@ class ChannelIDs(Enum):
     mafia_info = 1419493382421741588
     mafia_memes = 1419493382421741589
     mafia_results = 1453125998227886146
-    wiretap_receiver = 1453126586839859200
 
     # base chat used to create other private chats with
-    private_chat_base = 1453367826814341163
+    private_chat_base = 1493696546062209106
 
 class CategoryIDs(Enum):
     host = 1419493383801405547

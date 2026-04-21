@@ -24,5 +24,4 @@ alignment_by_role = {
 }
 
 # list of players and their discord IDs along with roles to give them. Each player gets their own line. Do not add a newline after the last player.
-playerdata = """bl4c Blacawi 325695797062664192 tbd
-""".splitlines()
+playerdata = """b4c Blacawi 325695797062664192 tbd""".splitlines()

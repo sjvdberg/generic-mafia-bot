@@ -66,7 +66,7 @@ async def signup(ctx: commands.Context, identifier = "", nickname = ""):
     await bot.change_presence(activity=disnake.Game(name=f"{newtext.count('` - ')} Signups!"))
 
     if Serverdata.create_playerchannels:
-        category = CategoryIDs.player_channels
+        category = bot.get_channel(CategoryIDs.player_channels.value)
 
         # overwrite for the player channel
         ovw_view = disnake.PermissionOverwrite(view_channel=True, send_messages=True, send_messages_in_threads=True, create_public_threads=True, manage_messages=True)
@@ -79,6 +79,10 @@ async def signup(ctx: commands.Context, identifier = "", nickname = ""):
         # make a player string for them
         player_string = f"{identifier} | {nickname} | {ctx.author.id} | {channel.id} | True | N/A |  | Log"
         save_player_to_database(Player(player_string))
+        channel =  database_players.find_one({"identifier" : "b4c", "discord_id" : ctx.author.id})["bound_channel"]
+        log = await bot.fetch_channel(ChannelIDs.log.value)
+        await log.send(f'added player {nickname}')
+
     
 
 @bot.command(name="remove")
@@ -106,7 +110,7 @@ async def on_ready():
     
     if Serverdata.create_playerchannels and Serverdata.reset_channels:
         database_players.drop()
-        category = CategoryIDs.player_channels
+        category = bot.get_channel(CategoryIDs.player_channels.value) 
         channels = category.channels
     
         # deletes them in turn
