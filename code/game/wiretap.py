@@ -1,4 +1,4 @@
-from player import Player
+from game.player import Player
 
 
 # represents a wiretap from one channel to another

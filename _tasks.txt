@@ -4,10 +4,9 @@
 # CREATE-WIRETAP <source> <destination> <anon status> <alias>
 # REMOVE-WIRETAP <source> <destination>
 # CREATE-NIGHT-CHAT <name> <stay-open> <members>
-# CLOSE-NIGHT-CHAT <channel-id>
+# CLOSE-NIGHT-CHAT <channel-id
 
 
 & --------------------------------------------------------------------------------------------------------------------------------
 
-
-
+# CREATE-WIRETAP 1552063868627324947 1559316299245682738 False none
