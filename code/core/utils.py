@@ -60,6 +60,9 @@ async def set_permissions(
 async def update_player_list(bot) -> None:
     """Rewrite the pinned player-list message."""
 
+    if not Serverdata.PLAYER_LIST_MESSAGE_ID:
+        log(bot, "No player list message")
+        return
     players = sorted(bot.session.players.values(),
                  key=lambda p: Serverdata.identifier_sorting_key(p.IDENTIFIER))
     
